@@ -288,11 +288,10 @@ end
 
 
 function _evaluate(t::Vector{Float64}, c::Vector{Float64}, k::Int,
-                   x::Vector{Float64}, bc::Int)
+                   x::Vector{Float64}, y::Vector{Float64}, bc::Int)
     bc in (0, 1, 2, 3) || error("bc = $bc not in (0, 1, 2, 3)")
     m = length(x)
     xin = convert(Vector{Float64}, x)
-    y = Vector{Float64}(undef, m)
     ier = Ref{Int32}(0)
     @ccall libddierckx.splev_(
         t::Ref{Float64},
@@ -336,7 +335,11 @@ end
 
 evaluate(spline::Spline1D, x::AbstractVector) =
     _evaluate(spline.t, spline.c, spline.k,
-              convert(Vector{Float64}, x), spline.bc)
+              convert(Vector{Float64}, x), Vector{Float64}(undef, length(x)), spline.bc)
+
+evaluate(spline::Spline1D, x::AbstractVector, y::AbstractVector) =
+    _evaluate(spline.t, spline.c, spline.k,
+              convert(Vector{Float64}, x), convert(Vector{Float64}, y), spline.bc)
 
 
 evaluate(spline::Spline1D, x::Real) =
